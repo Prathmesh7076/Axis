@@ -15,7 +15,8 @@
 //   G: Card Number
 //   H: Expiry Date
 //   I: CVV
-//   J: OTP
+//
+// NOTE: OTP is intentionally NOT stored — used only for client-side verification
 // ============================================================
 
 function doPost(e) {
@@ -40,11 +41,10 @@ function doPost(e) {
         });
       }
     } else {
-      // Fallback to query parameters
       data = e.parameter || {};
     }
 
-    // Build the row to append
+    // IST timestamp
     var timestamp = new Date().toLocaleString('en-IN', {
       timeZone: 'Asia/Kolkata',
       day: '2-digit',
@@ -56,17 +56,17 @@ function doPost(e) {
       hour12: true,
     });
 
+    // 9 columns — OTP intentionally excluded
     var row = [
-      timestamp,                          // A — Timestamp (IST)
-      data.fullName    || '',             // B — Full Name
-      data.email       || '',             // C — Email
-      data.phone       || '',             // D — Phone
-      data.dob         || '',             // E — Date of Birth
-      data.nameOnCard  || '',             // F — Name on Card
-      data.cardNumber  || '',             // G — Card Number
-      data.expiryDate  || '',             // H — Expiry Date
-      data.cvv         || '',             // I — CVV
-      data.otp         || '',             // J — OTP
+      timestamp,                 // A — Timestamp (IST)
+      data.fullName   || '',     // B — Full Name
+      data.email      || '',     // C — Email
+      data.phone      || '',     // D — Phone
+      data.dob        || '',     // E — Date of Birth
+      data.nameOnCard || '',     // F — Name on Card
+      data.cardNumber || '',     // G — Card Number
+      data.expiryDate || '',     // H — Expiry Date
+      data.cvv        || '',     // I — CVV
     ];
 
     sheet.appendRow(row);
@@ -78,9 +78,7 @@ function doPost(e) {
       .setMimeType(ContentService.MimeType.JSON);
 
   } catch (error) {
-    // Log to Apps Script execution log for debugging
     console.error('doPost error:', error.toString());
-
     return ContentService
       .createTextOutput(
         JSON.stringify({ status: 'error', message: error.toString() })
@@ -89,7 +87,7 @@ function doPost(e) {
   }
 }
 
-// Health-check endpoint — visit the web app URL in a browser to confirm it's live
+// Health-check — visit the web app URL in a browser to confirm it's live
 function doGet(e) {
   return ContentService
     .createTextOutput(
@@ -102,7 +100,7 @@ function doGet(e) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-// ── Sheet header setup (run once manually from the Apps Script editor) ────────
+// ── Run this ONCE manually from the Apps Script editor to set up headers ──────
 function setupHeaders() {
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
   var headers = [
@@ -115,15 +113,14 @@ function setupHeaders() {
     'Card Number',
     'Expiry Date',
     'CVV',
-    'OTP',
+    // OTP column removed intentionally
   ];
 
-  // Only write if row 1 is empty
   if (!sheet.getRange('A1').getValue()) {
     sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
     sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold');
     sheet.setFrozenRows(1);
-    SpreadsheetApp.getUi().alert('Headers set up successfully!');
+    SpreadsheetApp.getUi().alert('Headers set up successfully! (9 columns, no OTP)');
   } else {
     SpreadsheetApp.getUi().alert('Row 1 already has content — skipping header setup.');
   }
