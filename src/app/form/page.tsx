@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import axisLogo from '../../../src/assets/AXISBANK.BO-8f59e95b.png';
+import { saveFlowData } from '@/lib/flow-storage';
 
 export default function FormPage() {
   const router = useRouter();
@@ -21,7 +22,14 @@ export default function FormPage() {
       alert('Please agree to the Terms & Conditions');
       return;
     }
-    localStorage.setItem('formData', JSON.stringify(formData));
+
+    saveFlowData({
+      fullName: formData.fullName.trim(),
+      email: formData.email.trim(),
+      phone: formData.phone.trim(),
+      dob: formData.dob,
+      terms: formData.terms,
+    });
     router.push('/card-details');
   };
 

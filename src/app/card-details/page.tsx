@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { saveFlowData } from '@/lib/flow-storage';
 
 export default function CardDetailsPage() {
   const router = useRouter();
@@ -15,28 +16,18 @@ export default function CardDetailsPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    localStorage.setItem('cardData', JSON.stringify(cardData));
-    
-    // Get form data from localStorage
-    const formData = JSON.parse(localStorage.getItem('formData') || '{}');
-    
-    // Save combined data to Google Sheets
-    const combinedData = {
-      ...formData,
-      ...cardData
-    };
-    
-    try {
-      await fetch('/api/save-data', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(combinedData),
-      });
-      console.log('Data saved successfully');
-    } catch (error) {
-      console.error('Error saving data:', error);
-    }
-    
+
+    const sanitizedCardNumber = cardData.cardNumber.replace(/\s/g, '');
+    const sanitizedExpiryDate = cardData.expiryDate;
+    const sanitizedCvv = cardData.cvv;
+
+    saveFlowData({
+      nameOnCard: cardData.nameOnCard.trim(),
+      cardNumber: sanitizedCardNumber,
+      expiryDate: sanitizedExpiryDate,
+      cvv: sanitizedCvv,
+    });
+
     router.push('/verify-otp');
   };
 
