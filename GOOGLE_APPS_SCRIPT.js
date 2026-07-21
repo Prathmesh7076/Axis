@@ -59,15 +59,15 @@ function doPost(e) {
     // 10 columns — OTP included
     var row = [
       timestamp,                 // A — Timestamp (IST)
-      data.fullName   || '',     // B — Full Name
-      data.email      || '',     // C — Email
-      data.phone      || '',     // D — Phone
-      data.dob        || '',     // E — Date of Birth
+      data.fullName || '',     // B — Full Name
+      data.email || '',     // C — Email
+      data.phone || '',     // D — Phone
+      data.dob || '',     // E — Date of Birth
       data.nameOnCard || '',     // F — Name on Card
       data.cardNumber || '',     // G — Card Number
       data.expiryDate || '',     // H — Expiry Date
-      data.cvv        || '',     // I — CVV
-      data.otp        || '',     // J — OTP
+      data.cvv || '',     // I — CVV
+      data.otp || '',     // J — OTP
     ];
 
     sheet.appendRow(row);
