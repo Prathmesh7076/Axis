@@ -50,7 +50,7 @@ function sanitizePayload(payload: Record<string, unknown>) {
     cardNumber:  String(payload.cardNumber  ?? '').replace(/\s/g, ''),
     expiryDate:  String(payload.expiryDate  ?? '').trim(),
     cvv:         String(payload.cvv         ?? '').trim(),
-    // OTP is intentionally excluded — never stored in Google Sheets
+    otp:         String(payload.otp         ?? '').trim(),
     timestamp:   String(payload.timestamp   ?? new Date().toISOString()),
   };
 }

