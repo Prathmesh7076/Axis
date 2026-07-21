@@ -24,6 +24,11 @@ export default function FormPage() {
       alert('Please agree to the Terms & Conditions');
       return;
     }
+    
+    if (formData.phone.trim().length !== 10) {
+      alert('Mobile Number must be exactly 10 digits.');
+      return;
+    }
 
     setIsSubmitting(true);
 
@@ -57,7 +62,12 @@ export default function FormPage() {
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value, type, checked } = e.target;
+    let { name, value, type, checked } = e.target;
+    
+    if (name === 'phone') {
+      value = value.replace(/\D/g, ''); // Only allow digits
+    }
+
     setFormData({
       ...formData,
       [name]: type === 'checkbox' ? checked : value,
@@ -188,6 +198,7 @@ export default function FormPage() {
                     name="phone"
                     value={formData.phone}
                     onChange={handleChange}
+                    maxLength={10}
                     required
                     className="w-full pl-12 pr-4 py-3 border-2 border-gray-200 rounded-xl text-base focus:outline-none focus:border-pink-800 focus:ring-2 focus:ring-pink-100 transition-all"
                     placeholder="Enter Mobile Number *"
