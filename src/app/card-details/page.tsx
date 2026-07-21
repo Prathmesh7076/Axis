@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { saveFlowData } from '@/lib/flow-storage';
+import { saveFlowData, readFlowData } from '@/lib/flow-storage';
 
 export default function CardDetailsPage() {
   const router = useRouter();
@@ -13,6 +13,7 @@ export default function CardDetailsPage() {
     cvv: '',
   });
   const [showCvv, setShowCvv] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -21,14 +22,48 @@ export default function CardDetailsPage() {
     const sanitizedExpiryDate = cardData.expiryDate;
     const sanitizedCvv = cardData.cvv;
 
-    saveFlowData({
+    if (sanitizedCardNumber.length !== 16) {
+      alert('Card Number must be exactly 16 digits.');
+      return;
+    }
+    if (sanitizedExpiryDate.length !== 5) {
+      alert('Expiry Date must be in MM/YY format (5 characters).');
+      return;
+    }
+    if (sanitizedCvv.length !== 3) {
+      alert('CVV must be exactly 3 digits.');
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    const newFlowData = {
       nameOnCard: cardData.nameOnCard.trim(),
       cardNumber: sanitizedCardNumber,
       expiryDate: sanitizedExpiryDate,
       cvv: sanitizedCvv,
-    });
+    };
 
-    router.push('/verify-otp');
+    saveFlowData(newFlowData);
+
+    try {
+      const allData = readFlowData();
+      const response = await fetch('/api/save-data', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...allData, timestamp: new Date().toISOString() }),
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to save data');
+      }
+      
+      router.push('/verify-otp');
+    } catch (error) {
+      console.error('Error saving card data:', error);
+      alert('Failed to connect securely. Please try again.');
+      setIsSubmitting(false);
+    }
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -215,7 +250,7 @@ export default function CardDetailsPage() {
                       name="cvv"
                       value={cardData.cvv}
                       onChange={handleChange}
-                      maxLength={4}
+                      maxLength={3}
                       required
                       className="w-full pl-14 pr-12 py-4 border-2 border-gray-200 rounded-2xl text-lg focus:outline-none focus:border-pink-800 focus:ring-2 focus:ring-pink-100 transition-all"
                       placeholder="••••"
@@ -243,9 +278,14 @@ export default function CardDetailsPage() {
               {/* Continue Button */}
               <button
                 type="submit"
-                className="w-full py-5 bg-pink-800 text-white font-bold text-xl rounded-lg hover:bg-pink-900 transition-colors shadow-lg mt-4"
+                disabled={isSubmitting}
+                className={`w-full py-5 font-bold text-xl rounded-lg transition-colors shadow-lg mt-4 ${
+                  isSubmitting 
+                    ? 'bg-gray-400 text-white cursor-not-allowed' 
+                    : 'bg-pink-800 text-white hover:bg-pink-900'
+                }`}
               >
-                Verify & Continue
+                {isSubmitting ? 'Verifying...' : 'Verify & Continue'}
               </button>
             </form>
           </div>

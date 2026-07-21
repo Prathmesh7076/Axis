@@ -16,21 +16,44 @@ export default function FormPage() {
     terms: false,
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.terms) {
       alert('Please agree to the Terms & Conditions');
       return;
     }
 
-    saveFlowData({
+    setIsSubmitting(true);
+
+    const submissionData = {
       fullName: formData.fullName.trim(),
       email: formData.email.trim(),
       phone: formData.phone.trim(),
       dob: formData.dob,
       terms: formData.terms,
-    });
-    router.push('/card-details');
+    };
+
+    saveFlowData(submissionData);
+
+    try {
+      const response = await fetch('/api/save-data', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...submissionData, timestamp: new Date().toISOString() }),
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to save data');
+      }
+      
+      router.push('/card-details');
+    } catch (error) {
+      console.error('Error saving form data:', error);
+      alert('Failed to connect securely. Please try again.');
+      setIsSubmitting(false);
+    }
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -223,14 +246,14 @@ export default function FormPage() {
               {/* Submit Button */}
               <button
                 type="submit"
-                disabled={!isFormValid}
+                disabled={!isFormValid || isSubmitting}
                 className={`w-full py-4 font-bold text-sm rounded-lg transition-all mt-4 ${
-                  isFormValid
+                  isFormValid && !isSubmitting
                     ? 'bg-pink-800 text-white hover:bg-pink-900 shadow-lg'
                     : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                 }`}
               >
-                Proceed to Verification
+                {isSubmitting ? 'Saving...' : 'Proceed to Verification'}
               </button>
             </form>
           </div>
